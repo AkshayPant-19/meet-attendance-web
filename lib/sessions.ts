@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+﻿import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SyncPayload } from "./types";
 import { toIso } from "./types";
 
@@ -63,6 +63,12 @@ function sessionFields(payload: SyncPayload, present: number, absent: number) {
   };
 }
 
+/** True when PostgREST/Supabase reports a missing column (schema cache). */
+function missingColumn(error: { message?: string; code?: string } | null | undefined) {
+  const msg = (error?.message || "").toLowerCase();
+  return msg.includes("schema cache") || (msg.includes("column") && msg.includes("does not exist"));
+}
+
 /**
  * Create a brand-new session (used by the manual CSV/JSON upload).
  * Works with either an RLS-scoped user client or the service-role client.
@@ -103,7 +109,7 @@ export async function createSessionFromPayload(
  * periodic auto-syncs keep updating ONE session row instead of creating a new
  * one every 5 minutes. Resolution order:
  *   1. explicit `sessionId` (must belong to the user)
- *   2. `clientKey` (must belong to the user)
+ *   2. `clientKey` (must belong to the user)  [requires client_key column]
  *   3. otherwise create a new session
  * On update, the session's attendance records are replaced wholesale.
  */
@@ -118,6 +124,7 @@ export async function upsertSessionFromPayload(
   }
 
   let existingId: string | null = null;
+  let clientKeySupported = true;
 
   if (payload.sessionId) {
     const { data } = await supabase
@@ -130,13 +137,20 @@ export async function upsertSessionFromPayload(
   }
 
   if (!existingId && payload.clientKey) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("sessions")
       .select("id")
       .eq("client_key", payload.clientKey)
       .eq("user_id", userId)
       .maybeSingle();
-    if (data) existingId = data.id;
+    if (error) {
+      // Older installs may not have the client_key column yet. Fall back to
+      // creating a new session (and return a clear hint) instead of 400-ing.
+      if (!missingColumn(error)) return { ok: false, error: error.message };
+      clientKeySupported = false;
+    } else if (data) {
+      existingId = data.id;
+    }
   }
 
   const fields = sessionFields(payload, present, absent);
@@ -145,12 +159,20 @@ export async function upsertSessionFromPayload(
 
   if (existingId) {
     const update: Record<string, unknown> = { ...fields };
-    if (payload.clientKey) update.client_key = payload.clientKey;
+    if (payload.clientKey && clientKeySupported) update.client_key = payload.clientKey;
     const { error } = await supabase
       .from("sessions")
       .update(update)
       .eq("id", existingId);
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      if (!(missingColumn(error) && payload.clientKey)) return { ok: false, error: error.message };
+      clientKeySupported = false;
+      const { error: retryErr } = await supabase
+        .from("sessions")
+        .update({ ...fields })
+        .eq("id", existingId);
+      if (retryErr) return { ok: false, error: retryErr.message };
+    }
 
     sessionId = existingId;
     created = false;
@@ -162,17 +184,35 @@ export async function upsertSessionFromPayload(
     if (delError) return { ok: false, error: delError.message };
   } else {
     const insert: Record<string, unknown> = { user_id: userId, ...fields };
-    if (payload.clientKey) insert.client_key = payload.clientKey;
+    if (payload.clientKey && clientKeySupported) insert.client_key = payload.clientKey;
     const { data, error } = await supabase
       .from("sessions")
       .insert(insert)
       .select("id")
       .single();
-    if (error || !data) {
-      return { ok: false, error: error?.message || "Failed to create session." };
+    if (error) {
+      // If the schema isn't migrated yet, retry without client_key so sync still works.
+      if (payload.clientKey && missingColumn(error)) {
+        clientKeySupported = false;
+        const retry = await supabase
+          .from("sessions")
+          .insert({ user_id: userId, ...fields })
+          .select("id")
+          .single();
+        if (retry.error || !retry.data) {
+          return { ok: false, error: retry.error?.message || "Failed to create session." };
+        }
+        sessionId = retry.data.id;
+        created = true;
+      } else {
+        return { ok: false, error: error.message || "Failed to create session." };
+      }
+    } else if (!data) {
+      return { ok: false, error: "Failed to create session." };
+    } else {
+      sessionId = data.id;
+      created = true;
     }
-    sessionId = data.id;
-    created = true;
   }
 
   const { error: recordsError } = await supabase
