@@ -1,5 +1,5 @@
 -- ============================================================
--- Meet Attendance — Supabase schema
+-- Web Attendance — Supabase schema
 -- Run this in the Supabase dashboard: SQL Editor -> New query.
 -- ============================================================
 

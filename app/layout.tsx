@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Meet Attendance",
+  title: "Web Attendance",
   description:
     "Install the extension, track sessions, manage your roster, and review attendance across Google Meet, Zoom, Teams and Webex.",
 };
@@ -14,10 +14,11 @@ function SiteHeader() {
       <div className="container">
         <Link href="/" className="brand">
           <span className="logo" />
-          Meet Attendance
+          Web Attendance
         </Link>
         <nav className="nav">
           <Link href="/install">Install</Link>
+          <Link href="/firefox">Firefox</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/login">Log in</Link>
         </nav>

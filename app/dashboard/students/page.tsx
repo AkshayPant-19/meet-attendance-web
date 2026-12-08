@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import StudentsEditor from "@/components/StudentsEditor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Students — Meet Attendance" };
+export const metadata = { title: "Students — Web Attendance" };
 
 export default async function StudentsPage() {
   const supabase = createClient();

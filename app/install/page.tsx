@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "Install — Meet Attendance" };
+export const metadata = { title: "Install — Web Attendance" };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-app.vercel.app";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://dicemeet-attendance.vercel.app";
 
 export default function InstallPage() {
   return (
@@ -12,6 +13,22 @@ export default function InstallPage() {
         The extension is a Chrome Manifest V3 add-on. It runs entirely in your
         browser; nothing is uploaded unless you enable sync.
       </p>
+
+      <div
+        className="card spread"
+        style={{ marginTop: 8, borderColor: "rgba(34, 197, 94, 0.5)" }}
+      >
+        <div>
+          <h3 style={{ margin: 0 }}>Using Firefox?</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Install the signed add-on from Firefox Add-ons instead — no developer
+            mode required.
+          </p>
+        </div>
+        <Link className="btn primary" href="/firefox">
+          Get the Firefox add-on
+        </Link>
+      </div>
 
       <div
         className="card stack"
@@ -24,8 +41,8 @@ export default function InstallPage() {
         <div style={{ marginTop: 4 }}>
           <a
             className="btn primary"
-            href="/meet-attendance-extension.zip"
-            download="meet-attendance-extension.zip"
+            href="/web-attendance-extension.zip"
+            download="web-attendance-extension.zip"
             style={{ fontSize: 15, padding: "12px 22px" }}
           >
             ⬇ Download extension (.zip)

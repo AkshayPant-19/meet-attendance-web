@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +78,7 @@ export default async function OverviewPage() {
                   <td>{s.present_count}</td>
                   <td>{s.absent_count}</td>
                   <td className="muted">
-                    {new Date(s.created_at).toLocaleDateString()}
+                    {formatDateIST(s.created_at)}
                   </td>
                 </tr>
               ))}

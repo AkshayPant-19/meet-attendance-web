@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatDateIST, formatDateTimeIST } from "@/lib/format";
 
 type TokenRow = {
   id: string;
@@ -112,12 +113,10 @@ export default function TokenManager({ siteUrl }: { siteUrl: string }) {
                 <tr key={t.id}>
                   <td>{t.label}</td>
                   <td className="muted">
-                    {new Date(t.created_at).toLocaleDateString()}
+                    {formatDateIST(t.created_at)}
                   </td>
                   <td className="muted">
-                    {t.last_used_at
-                      ? new Date(t.last_used_at).toLocaleString()
-                      : "never"}
+                    {t.last_used_at ? formatDateTimeIST(t.last_used_at) : "never"}
                   </td>
                   <td style={{ textAlign: "right" }}>
                     <button className="btn danger" onClick={() => revoke(t.id)}>

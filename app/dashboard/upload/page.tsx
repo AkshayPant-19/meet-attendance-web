@@ -1,6 +1,6 @@
 import UploadForm from "@/components/UploadForm";
 
-export const metadata = { title: "Upload — Meet Attendance" };
+export const metadata = { title: "Upload — Web Attendance" };
 
 export default function UploadPage() {
   return (

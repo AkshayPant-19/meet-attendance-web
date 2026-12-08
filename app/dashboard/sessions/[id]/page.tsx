@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { formatDateTimeIST, formatTimeIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 function fmtTime(dt: string | null) {
-  return dt ? new Date(dt).toLocaleTimeString() : "";
+  return formatTimeIST(dt);
 }
 function fmtDur(ms: number | null) {
   if (typeof ms !== "number" || ms <= 0) return "";
@@ -45,9 +46,7 @@ export default async function SessionDetailPage({
           <p className="muted" style={{ margin: 0 }}>
             {session.platform ? `${session.platform} · ` : ""}
             {session.meeting_code ? `${session.meeting_code} · ` : ""}
-            {session.started_at
-              ? new Date(session.started_at).toLocaleString()
-              : new Date(session.created_at).toLocaleString()}
+            {formatDateTimeIST(session.started_at ?? session.created_at)}
           </p>
         </div>
         <Link className="btn" href="/dashboard/sessions">

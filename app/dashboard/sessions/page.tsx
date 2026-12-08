@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import DeleteSessionButton from "@/components/DeleteSessionButton";
+import { formatDateTimeIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Sessions — Meet Attendance" };
+export const metadata = { title: "Sessions — Web Attendance" };
 
 function fmt(dt: string | null) {
-  return dt ? new Date(dt).toLocaleString() : "—";
+  return formatDateTimeIST(dt);
 }
 
 export default async function SessionsPage() {

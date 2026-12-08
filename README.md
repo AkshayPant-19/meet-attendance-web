@@ -1,10 +1,10 @@
-# Meet Attendance — Web Dashboard
+# Web Attendance — Web Dashboard
 
 A Next.js (App Router) + TypeScript + Supabase dashboard for the **Meet
 Attendance** Chrome extension. Install the extension, create an account, review
 sessions, manage your roster, and sync or upload attendance records.
 
-> Companion to the extension in `../meet attendance`. Designed to deploy on
+> Companion to the extension in `../Web Attendance`. Designed to deploy on
 > **Vercel** with **Supabase** for auth + database.
 
 ## Features
