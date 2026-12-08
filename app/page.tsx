@@ -4,7 +4,7 @@ export default function HomePage() {
   return (
     <div className="container">
       <section className="hero">
-        <span className="badge present">Chrome extension + dashboard</span>
+        <span className="badge present">Chrome &amp; Firefox extension + dashboard</span>
         <h1>Attendance for every online class, in one place.</h1>
         <p className="lead">
           Install the browser extension to mark attendance live inside Google

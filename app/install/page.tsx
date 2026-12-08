@@ -59,7 +59,7 @@ export default function InstallPage() {
             </p>
           </div>
         </div>
-        <div className="row" style={{ marginTop: 4, flexWrap: "wrap" }}>
+        <div style={{ marginTop: 4 }}>
           <a
             className="btn primary"
             href="https://addons.mozilla.org/en-US/firefox/addon/meeting-attendance/"
@@ -68,9 +68,6 @@ export default function InstallPage() {
           >
             Get it on Firefox Add-ons
           </a>
-          <Link className="btn" href="/firefox">
-            Install guide
-          </Link>
         </div>
         <p className="muted" style={{ margin: 0, fontSize: 12, wordBreak: "break-all" }}>
           <a

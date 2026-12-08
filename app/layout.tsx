@@ -18,7 +18,6 @@ function SiteHeader() {
         </Link>
         <nav className="nav">
           <Link href="/install">Install</Link>
-          <Link href="/firefox">Firefox</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/login">Log in</Link>
         </nav>
